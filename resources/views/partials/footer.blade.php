@@ -80,7 +80,7 @@
                 </div>
                 <div class="flex items-center gap-3">
                     <i class="fa-solid fa-envelope text-primary text-xs"></i>
-                    <a href="mailto:info@fitnessaannemer.nl" class="text-white/50 text-xs hover:text-white transition">info@fitnessaannemer.nl</a>
+                    <a href="mailto:info@fitnessaannemer.nl?subject=Plannen%20voor%20mijn%20gym" class="text-white/50 text-xs hover:text-white transition">info@fitnessaannemer.nl</a>
                 </div>
                 <div class="flex items-center gap-3">
                     <i class="fa-solid fa-clock text-primary text-xs"></i>

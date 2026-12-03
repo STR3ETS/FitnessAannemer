@@ -33,6 +33,7 @@ class ContactController extends Controller
             'utm_term' => 'nullable|string|max:255',
             'utm_content' => 'nullable|string|max:255',
         ]);
+        $validated = $this->metCampagnenaam($validated);
 
         Submission::create([
             'type' => 'adviesgesprek',
@@ -149,6 +150,18 @@ class ContactController extends Controller
         return back()->with('offerte_success', true);
     }
 
+    /** Google Ads geeft alleen het campagne-ID mee; zet dat om naar de naam uit config/campagnes.php. */
+    private function metCampagnenaam(array $validated): array
+    {
+        $naam = config('campagnes.google_ads.' . ($validated['utm_campaign'] ?? ''));
+
+        if ($naam && ($validated['utm_source'] ?? '') === 'google') {
+            $validated['utm_campaign'] = $naam;
+        }
+
+        return $validated;
+    }
+
     private array $ebooks = [
         'starten-sportschool' => [
             'title' => 'E-book Start je eigen sportschool',
@@ -207,6 +220,46 @@ class ContactController extends Controller
                 ['icon' => 'piggy-bank', 'title' => 'Slim budgetteren', 'desc' => 'Hoe je jouw investering spreidt en je cashflow gezond houdt vanaf dag een.'],
             ],
         ],
+        'break-even' => [
+            'title' => 'E-book Break-even en terugverdientijd',
+            'odooName' => 'Website E-book break-even en terugverdientijd',
+            'metaDesc' => 'Gratis e-book: bereken de break-even en terugverdientijd van je sportschool. Stap voor stap uitgerekend, met een rekenkaart voor je eigen plan.',
+            'heroImage' => 'assets/ebooks/break-even-omslag.webp',
+            'heroTitle' => 'Break-even en <span class="text-primary">terugverdientijd</span>',
+            'heroDesc' => 'Bij hoeveel leden ben je uit de kosten, en wanneer heb je je investering terug? Dit gratis e-book rekent het stap voor stap uit voor een sportschool.',
+            'coverImage' => 'assets/ebooks/break-even-pagina.webp',
+            'coverHeel' => true,
+            'formTitle' => 'Wanneer verdien je het <span class="text-primary">terug?</span>',
+            'formDesc' => 'Veel sportscholen gaan open zonder dat de eigenaar weet bij hoeveel leden hij uit de kosten is. In dit e-book volg je een voorbeeldgym en reken je daarna je eigen plan door.',
+            'usps' => ['Stap voor stap uitgerekend met een voorbeeldgym', 'Rekenkaart voor je eigen plan', 'Voor starters en bestaande sportscholen'],
+            'pdfFile' => 'EBook_BreakEven_Terugverdientijd.pdf',
+            'contentTitle' => 'Alles over <span class="text-primary">break-even en terugverdientijd</span>',
+            'extraSections' => [
+                ['icon' => 'list-check', 'title' => 'Alle kosten op tafel', 'desc' => 'Investering, kosten voor de opening en vaste lasten: welke posten tellen mee, en welke worden het vaakst vergeten.'],
+                ['icon' => 'users', 'title' => 'Hoeveel leden heb je nodig?', 'desc' => 'Wat een lid je echt oplevert, en bij welk ledenaantal je inkomsten je kosten dekken.'],
+                ['icon' => 'shield-halved', 'title' => 'Wat als het tegenvalt?', 'desc' => 'Hoeveel buffer je achter de hand houdt, en de rekenfouten die het vaakst worden gemaakt.'],
+            ],
+        ],
+        'endure-club' => [
+            'title' => 'E-book Bedrijfsplan Endure Club',
+            'odooName' => 'Website E-book bedrijfsplan Endure Club',
+            'metaDesc' => 'Gratis e-book: voorbeeld-businessplan voor een endurance-concept. Fietsen, lopen, zwemmen en coaching onder één dak, doorgerekend in twee scenario\'s.',
+            'heroImage' => 'assets/ebooks/endure-club-omslag.webp',
+            'heroTitle' => 'Bedrijfsplan voor <span class="text-primary">Endure Club</span>',
+            'heroDesc' => 'Fietsen, lopen, zwemmen en coaching onder één dak. Een uitgewerkt voorbeeld-businessplan voor een endurance-concept, van doelgroep en aanbod tot investering en terugverdientijd.',
+            'coverImage' => 'assets/ebooks/endure-club-pagina.webp',
+            'coverHeel' => true,
+            'formTitle' => 'Een nieuw concept, <span class="text-primary">doorgerekend</span>',
+            'formDesc' => 'Endure Club is een fictieve club voor duursporters die trainen voor een doel. Het e-book laat zien hoe je zo\'n concept opbouwt en wat ervoor nodig is om het rendabel te maken. Bedoeld als inspiratie, niet als blauwdruk.',
+            'usps' => ['Voorbeeld-businessplan, van concept tot exploitatie', 'Doorgerekend in een basis- en een ambitieus scenario', 'Vijf ideeën die je in elke gym kunt toepassen'],
+            'pdfFile' => 'EBook_EndureClub.pdf',
+            'contentTitle' => 'Alles over het <span class="text-primary">endurance-concept</span>',
+            'extraSections' => [
+                ['icon' => 'person-running', 'title' => 'Concept en doelgroep', 'desc' => 'Voor wie een endurance-club is, wat je aanbiedt en hoe het prijsmodel eruitziet.'],
+                ['icon' => 'chart-line', 'title' => 'Investering en terugverdientijd', 'desc' => 'Wat het concept kost, hoeveel leden er nodig zijn en wanneer het zich terugverdient, in twee scenario\'s.'],
+                ['icon' => 'dumbbell', 'title' => 'Een zone in je bestaande gym', 'desc' => 'Wat je als bestaande sportschool van deze trend kunt overnemen, zonder een nieuwe club te openen.'],
+            ],
+        ],
     ];
 
     public function ebook(string $slug)
@@ -234,6 +287,7 @@ class ContactController extends Controller
             'utm_term' => 'nullable|string|max:255',
             'utm_content' => 'nullable|string|max:255',
         ]);
+        $validated = $this->metCampagnenaam($validated);
 
         $ebookData = $this->ebooks[$validated['ebook']] ?? null;
         $odooName = $ebookData ? $ebookData['odooName'] : 'Website E-book onbekend';

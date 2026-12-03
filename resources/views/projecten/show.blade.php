@@ -64,6 +64,7 @@
                     <a href="{{ url('/vrijblijvend-adviesgesprek') }}" class="bg-primary hover:bg-primary/90 rounded-full px-6 py-3.5 text-white text-xs font-semibold transition">Vrijblijvend adviesgesprek <i class="fa-solid fa-arrow-right text-xs ml-2"></i></a>
                     <a href="{{ url('/projecten') }}" class="bg-white/10 border border-white/20 rounded-full px-6 py-3.5 text-white text-xs font-semibold hover:bg-white/20 transition">Alle projecten</a>
                 </div>
+                @include('partials.reviews-badge', ['class' => 'ip-hero-el mt-6', 'links' => true])
             </div>
         </div>
     </section>
@@ -144,6 +145,10 @@
             </div>
         </div>
     </section>
+
+    @if(empty($review))
+        @include('partials.reviews-band')
+    @endif
 
     <section class="bg-white py-16 lg:py-32 relative overflow-hidden" id="pd-section3" data-header-light>
         <div class="horizontal-blob w-[600px] h-[600px]" style="background: radial-gradient(circle, rgba(82,171,226,0.18) 0%, rgba(82,171,226,0) 70%); top: -15%; right: -5%; animation: blob-float-3 15s ease-in-out infinite;"></div>
@@ -236,15 +241,24 @@
     @endif
 
     @if(!empty($review))
+    @php $heeftVideo = !empty($review['video']); @endphp
     <section class="bg-secondary py-16 lg:py-28 border-t border-b border-white/[0.06]" id="pd-review">
-        <div class="max-w-4xl mx-auto px-4 sm:px-6 text-center">
-            <span class="ip-fade inline-block text-primary text-xs font-semibold uppercase tracking-widest mb-6">De klant aan het woord</span>
-            <div class="ip-fade mb-6"><i class="fa-solid fa-quote-left text-primary/60 text-3xl"></i></div>
-            <blockquote class="ip-fade text-white text-lg lg:text-2xl font-semibold leading-relaxed mb-8">{{ $review['quote'] }}</blockquote>
-            <p class="ip-fade text-white text-sm font-bold" style="font-family: 'Inter'">{{ $review['name'] }}</p>
-            @if(!empty($review['role']))
-            <p class="ip-fade text-white/40 text-xs mt-1" style="font-family: 'Inter'">{{ $review['role'] }}</p>
+        <div class="{{ $heeftVideo ? 'max-w-6xl grid grid-cols-1 lg:grid-cols-[auto_1fr] gap-10 lg:gap-16 items-center' : 'max-w-4xl text-center' }} mx-auto px-4 sm:px-6">
+            @if($heeftVideo)
+            <div class="ip-fade flex justify-center">
+                {{-- Met geluid en bediening: de klant vertelt het zelf. Laadt pas bij afspelen. --}}
+                <video src="{{ asset($review['video']) }}" poster="{{ asset($review['poster']) }}" controls playsinline preload="none" class="w-full max-w-[320px] aspect-[9/16] rounded-3xl bg-black border border-white/[0.08] shadow-2xl" aria-label="Videotestimonial van {{ $review['name'] }}"></video>
+            </div>
             @endif
+            <div class="{{ $heeftVideo ? 'text-center lg:text-left' : '' }}">
+                <span class="ip-fade inline-block text-primary text-xs font-semibold uppercase tracking-widest mb-6">De klant aan het woord</span>
+                <div class="ip-fade mb-6"><i class="fa-solid fa-quote-left text-primary/60 text-3xl"></i></div>
+                <blockquote class="ip-fade text-white {{ $heeftVideo ? 'text-base lg:text-xl' : 'text-lg lg:text-2xl' }} font-semibold leading-relaxed mb-8">{{ $review['quote'] }}</blockquote>
+                <p class="ip-fade text-white text-sm font-bold" style="font-family: 'Inter'">{{ $review['name'] }}</p>
+                @if(!empty($review['role']))
+                <p class="ip-fade text-white/40 text-xs mt-1" style="font-family: 'Inter'">{{ $review['role'] }}</p>
+                @endif
+            </div>
         </div>
     </section>
     @endif

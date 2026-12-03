@@ -103,6 +103,8 @@
                         <a href="{{ url('/ebooks/starten-sportschool') }}" class="nav-dropdown-item block whitespace-nowrap px-4 py-2.5 text-xs text-white/70 hover:text-white hover:bg-white/5 rounded-lg transition">Start je eigen sportschool</a>
                         <a href="{{ url('/ebooks/pilates') }}" class="nav-dropdown-item block whitespace-nowrap px-4 py-2.5 text-xs text-white/70 hover:text-white hover:bg-white/5 rounded-lg transition">Pilates studio inrichten</a>
                         <a href="{{ url('/ebooks/lease') }}" class="nav-dropdown-item block whitespace-nowrap px-4 py-2.5 text-xs text-white/70 hover:text-white hover:bg-white/5 rounded-lg transition">Leasing en financiering</a>
+                        <a href="{{ url('/ebooks/break-even') }}" class="nav-dropdown-item block whitespace-nowrap px-4 py-2.5 text-xs text-white/70 hover:text-white hover:bg-white/5 rounded-lg transition">Break-even en terugverdientijd</a>
+                        <a href="{{ url('/ebooks/endure-club') }}" class="nav-dropdown-item block whitespace-nowrap px-4 py-2.5 text-xs text-white/70 hover:text-white hover:bg-white/5 rounded-lg transition">Bedrijfsplan Endure Club</a>
                     </div>
                 </div>
             </div>
@@ -199,6 +201,8 @@
                     <a href="{{ url('/ebooks/starten-sportschool') }}" class="text-white/60 text-sm py-1.5 hover:text-primary transition">Start je eigen sportschool</a>
                     <a href="{{ url('/ebooks/pilates') }}" class="text-white/60 text-sm py-1.5 hover:text-primary transition">Pilates studio inrichten</a>
                     <a href="{{ url('/ebooks/lease') }}" class="text-white/60 text-sm py-1.5 hover:text-primary transition">Leasing en financiering</a>
+                    <a href="{{ url('/ebooks/break-even') }}" class="text-white/60 text-sm py-1.5 hover:text-primary transition">Break-even en terugverdientijd</a>
+                    <a href="{{ url('/ebooks/endure-club') }}" class="text-white/60 text-sm py-1.5 hover:text-primary transition">Bedrijfsplan Endure Club</a>
                 </div>
             </details>
             <a href="{{ url('/over-ons') }}" class="mobile-nav-link text-white text-2xl font-bold py-3 border-b border-white/[0.06] transition">Over ons</a>

@@ -101,6 +101,21 @@ if (standaloneVideos.length) {
     });
 }
 
+// ===== Klantcitaten: om de zes seconden het volgende citaat =====
+document.querySelectorAll('.review-rotator').forEach((rotator) => {
+    const citaten = rotator.querySelectorAll('.review-quote');
+    if (citaten.length < 2 || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+    let huidig = 0;
+    setInterval(() => {
+        citaten[huidig].classList.replace('opacity-100', 'opacity-0');
+        citaten[huidig].setAttribute('aria-hidden', 'true');
+        huidig = (huidig + 1) % citaten.length;
+        citaten[huidig].classList.replace('opacity-0', 'opacity-100');
+        citaten[huidig].removeAttribute('aria-hidden');
+    }, 6000);
+});
+
 // ===== TikTok-video's: de speler laadt pas na een klik op de still =====
 document.querySelectorAll('.tiktok-facade').forEach((button) => {
     button.addEventListener('click', () => {

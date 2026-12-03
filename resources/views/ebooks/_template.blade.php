@@ -14,6 +14,7 @@
                 <span class="inline-block text-primary text-xs font-semibold uppercase tracking-widest mb-6">Gratis e-book</span>
                 <h1 class="text-white text-4xl lg:text-6xl font-bold leading-[1]">{!! $heroTitle !!}</h1>
                 <p class="text-white/60 text-sm lg:text-base leading-relaxed max-w-xl my-8">{{ $heroDesc }}</p>
+                @include('partials.reviews-badge', ['links' => true])
             </div>
         </div>
     </section>
@@ -22,8 +23,9 @@
         <div class="max-w-7xl mx-auto px-4 sm:px-6">
             <div class="flex flex-col lg:flex-row rounded-3xl overflow-hidden border border-secondary/[0.06]">
 
-                <div class="lg:w-[45%] aspect-square">
-                    <img src="{{ asset($coverImage) }}" alt="{{ $title }}" class="w-full h-full object-cover">
+                {{-- coverHeel: de omslag van de pdf zelf, in zijn geheel getoond op de kleur van de omslag --}}
+                <div class="lg:w-[45%] aspect-square {{ !empty($coverHeel) ? 'bg-[#141414]' : '' }}">
+                    <img src="{{ asset($coverImage) }}" alt="{{ $title }}" class="w-full h-full {{ !empty($coverHeel) ? 'object-contain' : 'object-cover' }}">
                 </div>
 
                 <div class="lg:w-[55%] bg-white p-8 sm:p-12 lg:p-16 flex flex-col justify-center">
@@ -61,6 +63,7 @@
                             Download gratis e-book
                         </button>
                     </form>
+                    @include('partials.reviews-badge', ['licht' => true, 'citaat' => true, 'class' => 'ebook-reviews mt-6'])
                     <div class="ebook-success hidden text-center py-6">
                         <div class="w-14 h-14 rounded-full bg-green-100 flex items-center justify-center mx-auto mb-4">
                             <i class="fa-solid fa-check text-green-600 text-xl"></i>

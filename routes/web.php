@@ -66,6 +66,7 @@ Route::redirect('/projecten/project-pt024-boutique-gym', '/projecten', 301);
 Route::redirect('/projecten/vitality-sports-duiven', '/projecten', 301);
 Route::redirect('/projecten/oldambt', '/projecten', 301);
 Route::redirect('/projecten/sportcentrum-de-kloek', '/projecten/de-kloek-hyrox-middenbeemster', 301);
+Route::redirect('/projecten/hotel-kavel-v-utrecht', '/projecten/hotel-karel-v-utrecht', 301);
 Route::get('/projecten/{slug}', [PageController::class, 'project'])->name('projecten.show');
 
 // Onze merken

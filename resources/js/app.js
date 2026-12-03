@@ -1,45 +1,27 @@
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import Lenis from 'lenis';
+import { UTM_VELDEN, bepaalHerkomst } from './herkomst';
 
 gsap.registerPlugin(ScrollTrigger);
 
 // ===== UTM Tracking (sitebreed) =====
 (function () {
-    const utmParams = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_term', 'utm_content'];
-    const url = new URL(window.location.href);
-    const hasUtm = utmParams.some(p => url.searchParams.has(p));
+    const utmParams = UTM_VELDEN;
+    const dertigDagen = 60 * 60 * 24 * 30;
+    const zetCookie = (naam, waarde) => {
+        document.cookie = `${naam}=${encodeURIComponent(waarde)};path=/;max-age=${waarde ? dertigDagen : 0};SameSite=Lax`;
+    };
 
-    if (hasUtm) {
-        utmParams.forEach(p => {
-            const val = url.searchParams.get(p);
-            if (val) {
-                document.cookie = `${p}=${encodeURIComponent(val)};path=/;max-age=${60 * 60 * 24 * 30};SameSite=Lax`;
-            }
-        });
-    } else if (document.referrer) {
-        try {
-            const ref = new URL(document.referrer).hostname.replace('www.', '');
-            const engines = { 'google.com': 'google', 'google.nl': 'google', 'google.be': 'google', 'google.de': 'google', 'googleapis.com': 'google', 'googleusercontent.com': 'google', 'bing.com': 'bing', 'yahoo.com': 'yahoo', 'duckduckgo.com': 'duckduckgo', 'ecosia.org': 'ecosia' };
-            const social = { 'facebook.com': 'facebook', 'l.facebook.com': 'facebook', 'lm.facebook.com': 'facebook', 'm.facebook.com': 'facebook', 'instagram.com': 'instagram', 'l.instagram.com': 'instagram', 't.co': 'twitter', 'linkedin.com': 'linkedin', 'tiktok.com': 'tiktok', 'youtube.com': 'youtube', 'm.youtube.com': 'youtube' };
-            const maxAge = `;path=/;max-age=${60 * 60 * 24 * 30};SameSite=Lax`;
-            if (engines[ref]) {
-                document.cookie = `utm_source=${engines[ref]}${maxAge}`;
-                document.cookie = `utm_medium=organic${maxAge}`;
-            } else if (social[ref]) {
-                document.cookie = `utm_source=${social[ref]}${maxAge}`;
-                document.cookie = `utm_medium=organic${maxAge}`;
-            } else if (ref && !ref.includes('fitnessaannemer')) {
-                document.cookie = `utm_source=${encodeURIComponent(ref)}${maxAge}`;
-                document.cookie = `utm_medium=referral${maxAge}`;
-            }
-        } catch (e) {}
-    } else {
+    const herkomst = bepaalHerkomst(window.location.href, document.referrer);
+
+    if (herkomst) {
+        utmParams.forEach(p => zetCookie(p, herkomst[p]));
+    } else if (!document.referrer) {
         const hasExisting = utmParams.some(p => document.cookie.match(new RegExp('(?:^|; )' + p + '=')));
         if (!hasExisting) {
-            const maxAge = `;path=/;max-age=${60 * 60 * 24 * 30};SameSite=Lax`;
-            document.cookie = `utm_source=direct${maxAge}`;
-            document.cookie = `utm_medium=none${maxAge}`;
+            zetCookie('utm_source', 'direct');
+            zetCookie('utm_medium', 'none');
         }
     }
 

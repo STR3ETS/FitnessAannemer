@@ -141,6 +141,21 @@ class OdooService
     }
 
     /**
+     * Map form dienst to the key of the Odoo selection field x_studio_gewenste_dienst.
+     */
+    private function mapGewensteDienst(string $dienst): ?string
+    {
+        $map = [
+            'Interieur ontwerp en turn key realisatie' => 'interieur_ontwerp_turnkey',
+            'Interieur ontwerp'                        => 'interieur_ontwerp',
+            'Apparatuur'                               => 'apparatuur',
+            'Overig'                                   => 'overig',
+        ];
+
+        return $map[$dienst] ?? null;
+    }
+
+    /**
      * Parse budget string to numeric value (midpoint of range).
      */
     private function parseBudget(string $budget): ?float
@@ -266,6 +281,17 @@ class OdooService
             }
         } catch (\Exception $e) {
             Log::warning('Odoo lead properties update failed: ' . $e->getMessage());
+        }
+
+        // Written separately: if the field or a selection key is ever changed in Odoo,
+        // the lead itself must still be created.
+        $gewensteDienst = $this->mapGewensteDienst($data['dienst'] ?? '');
+        if ($gewensteDienst) {
+            try {
+                $this->write('crm.lead', [$leadId], ['x_studio_gewenste_dienst' => $gewensteDienst]);
+            } catch (\Exception $e) {
+                Log::warning('Odoo gewenste dienst update failed: ' . $e->getMessage());
+            }
         }
 
         return $leadId;

@@ -39,7 +39,7 @@ Route::redirect('/boutique-gym-inrichten', '/pt-studio-inrichten', 301);
 Route::redirect('/apparatuur-2', '/apparatuur', 301);
 Route::redirect('/bedankt-adviesgesprek', '/bedankt/adviesgesprek', 301);
 Route::redirect('/bedankt-offerte', '/bedankt/offerte', 301);
-Route::view('/bedankt-ebook', 'bedankt-ebook')->name('bedankt-ebook');
+Route::get('/bedankt-ebook', [ContactController::class, 'bedanktEbook'])->name('bedankt-ebook');
 Route::redirect('/e-book-start-je-eigen-sportschool', '/ebooks/starten-sportschool', 301);
 Route::redirect('/e-book-start-je-eigen-reformer-pilates-studio', '/ebooks/pilates', 301);
 Route::redirect('/e-book-hoe-blijf-je-als-sportschool-relevant-in-een-snel-veranderende-fitnessmarkt', '/ebooks/starten-sportschool', 301);

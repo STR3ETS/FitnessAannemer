@@ -59,9 +59,17 @@
                         </div>
                         <p class="ebook-error text-red-500 text-xs hidden"></p>
                         <button type="submit" class="ebook-btn w-full bg-secondary hover:bg-secondary/90 text-white text-sm font-semibold rounded-xl px-6 py-3.5 flex items-center justify-center gap-2 transition">
+                            @if($viaMail ?? false)
+                            <i class="fa-solid fa-envelope text-xs"></i>
+                            Vraag gratis e-book aan
+                            @else
                             <i class="fa-solid fa-download text-xs"></i>
                             Download gratis e-book
+                            @endif
                         </button>
+                        @if($viaMail ?? false)
+                        <p class="text-secondary/40 text-xs text-center">Je ontvangt het e-book binnen een paar minuten in je mail.</p>
+                        @endif
                     </form>
                     @include('partials.reviews-badge', ['licht' => true, 'citaat' => true, 'class' => 'ebook-reviews mt-6'])
                     <div class="ebook-success hidden text-center py-6">

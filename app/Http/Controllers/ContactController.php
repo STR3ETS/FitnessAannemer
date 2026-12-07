@@ -162,17 +162,23 @@ class ContactController extends Controller
         return $validated;
     }
 
+    /**
+     * 'viaMail' => true: de bezoeker krijgt het e-book niet op de pagina, maar via de mailflow
+     * die Odoo start op de leadnaam ('odooName'). Zet dit alleen aan als in Odoo een actieve
+     * campagne op precies die naam filtert en mail 1 naar de pdf zelf linkt.
+     */
     private array $ebooks = [
         'starten-sportschool' => [
             'title' => 'E-book Start je eigen sportschool',
             'odooName' => 'Website E-book starten sportschool',
+            'viaMail' => true,
             'metaDesc' => 'Gratis e-book: alles wat je moet weten om je eigen sportschool te starten. Van businessplan tot inrichting en opening.',
             'heroImage' => 'assets/e-book.jpeg',
             'heroTitle' => 'Start je eigen <span class="text-primary">sportschool</span>',
-            'heroDesc' => 'Alles wat je moet weten voordat je begint: van concept en businessplan tot inrichting en opening. Download ons gratis e-book en start goed voorbereid.',
+            'heroDesc' => 'Alles wat je moet weten voordat je begint: van concept en businessplan tot inrichting en opening. Vraag ons gratis e-book aan en start goed voorbereid.',
             'coverImage' => 'assets/e-book.jpeg',
             'formTitle' => 'Van idee tot <span class="text-primary">succesvolle sportschool</span>',
-            'formDesc' => 'Alles wat je moet weten voordat je begint: van concept en businessplan tot inrichting en opening. Download ons gratis e-book en start goed voorbereid.',
+            'formDesc' => 'Alles wat je moet weten voordat je begint: van concept en businessplan tot inrichting en opening. Vraag ons gratis e-book aan en start goed voorbereid.',
             'usps' => ['Stap-voor-stap van idee tot opening', 'Praktische checklists en budgettips', 'Inzichten uit 40+ gerealiseerde projecten'],
             'pdfFile' => 'EBook_Startende_Ondernemers.pdf',
             'contentTitle' => 'Alles over je <span class="text-primary">sportschool starten</span>',
@@ -185,13 +191,14 @@ class ContactController extends Controller
         'pilates' => [
             'title' => 'E-book Pilates studio inrichten',
             'odooName' => 'Website E-book pilates',
+            'viaMail' => true,
             'metaDesc' => 'Gratis e-book: alles over het inrichten van een pilates studio. Van reformers en apparatuur tot ruimte-indeling en sfeer.',
             'heroImage' => 'assets/e-book.jpeg',
             'heroTitle' => 'Pilates studio <span class="text-primary">inrichten</span>',
             'heroDesc' => 'Alles wat je moet weten over het opzetten en inrichten van een succesvolle pilates studio. Van reformers tot sfeer en beleving.',
             'coverImage' => 'assets/e-book.jpeg',
             'formTitle' => 'Jouw pilates studio <span class="text-primary">succesvol inrichten</span>',
-            'formDesc' => 'Van de juiste reformers en apparatuur tot ruimte-indeling en sfeer. Download ons gratis e-book en richt jouw pilates studio professioneel in.',
+            'formDesc' => 'Van de juiste reformers en apparatuur tot ruimte-indeling en sfeer. Vraag ons gratis e-book aan en richt jouw pilates studio professioneel in.',
             'usps' => ['Reformer keuze en positionering', 'Sfeer en beleving creeren', 'Praktische tips uit onze projecten'],
             'pdfFile' => 'EBook_Pilates_FitnessAannemer.pdf',
             'contentTitle' => 'Alles over je <span class="text-primary">pilates studio</span>',
@@ -223,6 +230,7 @@ class ContactController extends Controller
         'break-even' => [
             'title' => 'E-book Break-even en terugverdientijd',
             'odooName' => 'Website E-book break-even en terugverdientijd',
+            'viaMail' => true,
             'metaDesc' => 'Gratis e-book: bereken de break-even en terugverdientijd van je sportschool. Stap voor stap uitgerekend, met een rekenkaart voor je eigen plan.',
             'heroImage' => 'assets/ebooks/break-even-omslag.webp',
             'heroTitle' => 'Break-even en <span class="text-primary">terugverdientijd</span>',
@@ -243,6 +251,7 @@ class ContactController extends Controller
         'endure-club' => [
             'title' => 'E-book Bedrijfsplan Endure Club',
             'odooName' => 'Website E-book bedrijfsplan Endure Club',
+            'viaMail' => true,
             'metaDesc' => 'Gratis e-book: voorbeeld-businessplan voor een endurance-concept. Fietsen, lopen, zwemmen en coaching onder één dak, doorgerekend in twee scenario\'s.',
             'heroImage' => 'assets/ebooks/endure-club-omslag.webp',
             'heroTitle' => 'Bedrijfsplan voor <span class="text-primary">Endure Club</span>',
@@ -274,6 +283,22 @@ class ContactController extends Controller
         ));
     }
 
+    /**
+     * Bedankpagina na een e-bookaanvraag. Met ?ebook=<slug> weet de pagina om welk e-book het
+     * gaat en kan ze een directe download bieden aan wie de mail uit Odoo niet krijgt.
+     */
+    public function bedanktEbook(Request $request)
+    {
+        $slug = $request->query('ebook');
+        $ebook = is_string($slug) ? ($this->ebooks[$slug] ?? null) : null;
+
+        return view('bedankt-ebook', [
+            'ebookSlug' => $ebook ? $slug : null,
+            'pdfFile' => $ebook['pdfFile'] ?? null,
+            'viaDownload' => $request->query('via') === 'download',
+        ]);
+    }
+
     public function ebookDownload(Request $request)
     {
         $validated = $request->validate([
@@ -300,6 +325,8 @@ class ContactController extends Controller
             'data' => $validated,
         ]);
 
+        $leadInOdoo = false;
+
         try {
             $odoo = new OdooService();
             if ($odoo->isConfigured()) {
@@ -317,11 +344,16 @@ class ContactController extends Controller
                     'utm_content' => $validated['utm_content'] ?? '',
                 ]);
                 Log::info("Odoo ebook lead created: #{$leadId}");
+                $leadInOdoo = true;
             }
         } catch (\Exception $e) {
             Log::error('Odoo ebook lead creation failed: ' . $e->getMessage());
         }
 
-        return response()->json(['status' => 'ok']);
+        // De mail met het e-book komt uit Odoo. Zonder lead daar komt er geen mail,
+        // dus dan laat de pagina het e-book alsnog direct downloaden.
+        $viaMail = $leadInOdoo && ($ebookData['viaMail'] ?? false);
+
+        return response()->json(['status' => 'ok', 'levering' => $viaMail ? 'mail' : 'download']);
     }
 }

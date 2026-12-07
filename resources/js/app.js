@@ -957,7 +957,7 @@ document.addEventListener('DOMContentLoaded', () => {
             const telefoon = telefoonInput.value.trim();
 
             if (!naam) {
-                errorEl.textContent = 'Vul je naam in om het e-book te downloaden.';
+                errorEl.textContent = 'Vul je naam in om het e-book te ontvangen.';
                 errorEl.classList.remove('hidden');
                 naamInput.focus();
                 return;
@@ -980,6 +980,9 @@ document.addEventListener('DOMContentLoaded', () => {
             btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin text-xs"></i> Even geduld...';
             btn.disabled = true;
 
+            // De bedankpagina weet via ?ebook= om welk e-book het gaat (reserve-download, meting per e-book).
+            const bedanktUrl = '/bedankt-ebook?ebook=' + encodeURIComponent(ebookSlug);
+
             const triggerDownload = () => {
                 const link = document.createElement('a');
                 link.href = pdfUrl;
@@ -987,7 +990,18 @@ document.addEventListener('DOMContentLoaded', () => {
                 document.body.appendChild(link);
                 link.click();
                 document.body.removeChild(link);
-                setTimeout(() => { window.location.href = '/bedankt-ebook'; }, 500);
+                setTimeout(() => { window.location.href = bedanktUrl + '&via=download'; }, 500);
+            };
+
+            // E-books met een mailflow in Odoo komen per mail: dan volgt alleen de bedankpagina.
+            // Bij elk ander antwoord (geen mailflow, lead niet in Odoo, fout) krijgt de bezoeker
+            // het e-book direct, zodat niemand met lege handen staat.
+            const rondAf = (levering) => {
+                if (levering === 'mail') {
+                    window.location.href = bedanktUrl;
+                } else {
+                    triggerDownload();
+                }
             };
 
             const utmData = {};
@@ -1006,8 +1020,9 @@ document.addEventListener('DOMContentLoaded', () => {
                 },
                 body: JSON.stringify({ naam, email, telefoon, ebook: ebookSlug, ...utmData }),
             })
-            .then(triggerDownload)
-            .catch(triggerDownload);
+            .then(response => (response.ok ? response.json() : {}))
+            .then(data => rondAf(data.levering))
+            .catch(() => rondAf('download'));
         });
 
         [naamInput, emailInput, telefoonInput].forEach(input => {

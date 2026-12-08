@@ -291,7 +291,7 @@ class ProjectSeeder extends Seeder
                     ],
                 ],
                 'merken' => ['Life Fitness', 'Hammer Strength', 'KingsBox', 'Concept2', 'Assault Fitness', 'Lifemaxx'],
-                'highlights' => ['900 m² gerealiseerd', '600 pre-sale aanmeldingen', '500 leden in 5 maanden'],
+                'highlights' => ['900 m² gerealiseerd', '600 pre-sale aanmeldingen', 'Inmiddels ruim 600 leden'],
                 'is_published' => true,
                 'sort_order' => 5,
             ],

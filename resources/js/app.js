@@ -129,6 +129,107 @@ document.querySelectorAll('.tiktok-facade').forEach((button) => {
     }, { once: true });
 });
 
+// ===== YouTube-video's: de speler (zonder cookies) laadt pas na een klik op de still =====
+document.querySelectorAll('.yt-facade').forEach((button) => {
+    button.addEventListener('click', () => {
+        const iframe = document.createElement('iframe');
+        iframe.src = `https://www.youtube-nocookie.com/embed/${button.dataset.youtubeId}?autoplay=1&rel=0&modestbranding=1&playsinline=1`;
+        iframe.allow = 'autoplay; fullscreen; encrypted-media; picture-in-picture';
+        iframe.allowFullscreen = true;
+        iframe.title = button.getAttribute('aria-label');
+        iframe.className = 'absolute inset-0 w-full h-full border-0';
+        button.replaceWith(iframe);
+    }, { once: true });
+});
+
+// ===== Landingspagina strategiesessie =====
+// Knoppen naar #aanvragen scrollen soepel mee met Lenis.
+document.querySelectorAll('.lp-strategie a[href^="#"], #main-footer a[href^="#"], a[href="#aanvragen"]').forEach((link) => {
+    const doel = document.querySelector(link.getAttribute('href'));
+    if (!doel) return;
+    link.addEventListener('click', (e) => {
+        e.preventDefault();
+        lenis.scrollTo(doel, { offset: -16 });
+    });
+});
+
+// Stap 1 is ons formulier (lead naar Odoo), stap 2 de Google Agenda-afsprakenplanner.
+document.querySelectorAll('.strategiesessie-form').forEach((form) => {
+    const kaart = form.parentElement;
+    const fout = form.querySelector('.ss-fout');
+    const knop = form.querySelector('button[type="submit"]');
+    const knopTekst = knop.innerHTML;
+
+    const toonFout = (tekst, veld) => {
+        fout.textContent = tekst;
+        fout.classList.remove('hidden');
+        if (veld) veld.focus();
+    };
+
+    form.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        fout.classList.add('hidden');
+
+        const leeg = [...form.querySelectorAll('[required]')].find((veld) => !veld.value.trim());
+        if (leeg) {
+            const naam = leeg.closest('label')?.firstChild?.textContent.replace('*', '').trim().toLowerCase();
+            return toonFout(`Vul je ${naam} in.`, leeg);
+        }
+        const email = form.querySelector('[name="email"]');
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.value.trim())) {
+            return toonFout('Vul een geldig e-mailadres in.', email);
+        }
+
+        knop.disabled = true;
+        knop.innerHTML = '<i class="fa-solid fa-spinner fa-spin text-sm"></i> Even geduld...';
+
+        let antwoord;
+        try {
+            const res = await fetch('/api/strategiesessie', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Accept': 'application/json',
+                    'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content,
+                },
+                body: JSON.stringify(Object.fromEntries(new FormData(form))),
+            });
+            antwoord = await res.json().catch(() => ({}));
+            if (!res.ok) {
+                const eersteFout = antwoord.errors ? Object.values(antwoord.errors)[0][0] : null;
+                throw new Error(eersteFout || 'Er ging iets mis bij het versturen.');
+            }
+        } catch (err) {
+            knop.disabled = false;
+            knop.innerHTML = knopTekst;
+            return toonFout(`${err.message} Probeer het opnieuw of bel ons op (085) 060 - 9981.`);
+        }
+
+        const waarde = Number(form.dataset.waarde) || 0;
+        window.dataLayer = window.dataLayer || [];
+        window.dataLayer.push({ event: 'generate_lead', conversion_value: waarde, conversion_currency: 'EUR', dienst: 'strategiesessie' });
+        if (typeof window.fbq === 'function') window.fbq('track', 'Lead', { value: waarde, currency: 'EUR' });
+
+        const stap2 = kaart.querySelector('.ss-stap2');
+        if (antwoord.agenda_url) {
+            const iframe = document.createElement('iframe');
+            iframe.src = antwoord.agenda_url;
+            iframe.title = 'Kies een moment voor je strategiesessie';
+            iframe.className = 'w-full h-[900px] border-0 rounded-lg';
+            kaart.querySelector('.ss-agenda-plek').appendChild(iframe);
+            kaart.querySelector('.ss-agenda').classList.remove('hidden');
+            kaart.querySelectorAll('.ss-stap').forEach((stap) => stap.classList.toggle('is-actief', stap.dataset.stap === '2'));
+        } else {
+            kaart.querySelector('.ss-bellen').classList.remove('hidden');
+            kaart.querySelector('.ss-stappen').classList.add('hidden');
+        }
+        form.remove();
+        stap2.classList.remove('hidden');
+        stap2.focus({ preventScroll: true });
+        lenis.scrollTo(kaart, { offset: -16 });
+    });
+});
+
 document.addEventListener('DOMContentLoaded', () => {
     // ===== Fixed header: glass on scroll, hide down / show up =====
     const header = document.getElementById('main-header');

@@ -151,7 +151,7 @@ class ContactController extends Controller
     }
 
     /** Google Ads geeft alleen het campagne-ID mee; zet dat om naar de naam uit config/campagnes.php. */
-    private function metCampagnenaam(array $validated): array
+    public static function metCampagnenaam(array $validated): array
     {
         $naam = config('campagnes.google_ads.' . ($validated['utm_campaign'] ?? ''));
 

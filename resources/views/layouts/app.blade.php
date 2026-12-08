@@ -8,7 +8,7 @@
         <title>@seoTitle('Fitness Aannemer')</title>
 
         <meta name="description" content="@seoDescription('Fitness Aannemer ontwerpt, levert en installeert complete fitnessoplossingen op maat.')">
-        <meta name="robots" content="{{ $seo?->robots ?? 'index, follow' }}">
+        <meta name="robots" content="@hasSection('robots')@yield('robots')@else{{ $seo?->robots ?? 'index, follow' }}@endif">
         <link rel="canonical" href="{{ $seo?->canonical_url ?? url()->current() }}">
         <link rel="icon" type="image/x-icon" href="{{ asset('favicon.ico') }}">
 
@@ -56,7 +56,12 @@
         <!-- Google Tag Manager (noscript) -->
         <noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-WP74DW6" height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
         <!-- End Google Tag Manager (noscript) -->
-        @include('partials.header')
+        {{-- Een landingspagina kan een eigen kop zonder menu hebben (sectie 'kop'). --}}
+        @hasSection('kop')
+            @yield('kop')
+        @else
+            @include('partials.header')
+        @endif
 
         {{-- De inhoud in een main: zonder dat landmark weet een schermlezer niet waar de pagina begint (scan InSpace, nov 2026). --}}
         <main id="inhoud">

@@ -62,7 +62,7 @@
                 <a href="{{ url('/onze-merken') }}" class="text-white/50 text-xs hover:text-white transition">Onze merken</a>
                 <a href="{{ url('/projecten') }}" class="text-white/50 text-xs hover:text-white transition">Projecten</a>
                 <a href="{{ url('/fitnesswijzer') }}" class="text-white/50 text-xs hover:text-white transition">Fitnesswijzer</a>
-                <a href="{{ url('/vrijblijvend-adviesgesprek') }}" class="text-white/50 text-xs hover:text-white transition">Vrijblijvend adviesgesprek</a>
+                <a href="{{ $paginaCta['url'] ?? url('/vrijblijvend-adviesgesprek') }}" class="text-white/50 text-xs hover:text-white transition">{{ $paginaCta['footer'] ?? 'Vrijblijvend adviesgesprek' }}</a>
             </div>
         </div>
 

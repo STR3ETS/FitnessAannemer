@@ -2,6 +2,7 @@
 
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\ContactController;
+use App\Http\Controllers\StrategiesessieController;
 use App\Http\Controllers\LandingPageController;
 use App\Http\Controllers\PageController;
 use App\Http\Controllers\PaginaTekstenController;
@@ -14,6 +15,10 @@ Route::get('/', function () {
 Route::get('/vrijblijvend-adviesgesprek', [ContactController::class, 'show'])->name('contact.show');
 Route::post('/vrijblijvend-adviesgesprek', [ContactController::class, 'submit'])->name('contact.submit');
 Route::get('/bedankt/{dienst}', [ContactController::class, 'bedankt'])->name('bedankt');
+
+// Landingspagina gratis strategiesessie (budget vanaf de grens in config/strategiesessie.php, specifieke ads)
+Route::get('/strategiesessie', [StrategiesessieController::class, 'show'])->name('strategiesessie');
+Route::post('/api/strategiesessie', [StrategiesessieController::class, 'submit'])->name('strategiesessie.submit');
 
 // Over ons
 Route::view('/over-ons', 'over-ons')->name('over-ons');

@@ -1,9 +1,14 @@
-{{-- CTA Section --}}
+{{-- CTA Section. Een pagina kan de knop en de zin aanpassen met $paginaCta (url, tekst, zin, footer). --}}
+@php
+    $ctaUrl = $paginaCta['url'] ?? url('/vrijblijvend-adviesgesprek');
+    $ctaTekst = $paginaCta['tekst'] ?? 'Vrijblijvend adviesgesprek';
+    $ctaZin = $paginaCta['zin'] ?? 'Neem contact op voor een vrijblijvend adviesgesprek en ontdek wat wij voor jouw gym kunnen betekenen.';
+@endphp
 <div class="bg-secondary text-center pt-16 lg:pt-32 pb-16 lg:pb-0 px-4 sm:px-6 relative z-10">
     <h2 class="brands-fade text-white text-3xl md:text-5xl lg:text-6xl font-bold leading-[1.05] mb-6">Klaar om jouw gym<br><span class="text-primary">te realiseren?</span></h2>
-    <p class="brands-fade text-white/35 text-sm leading-relaxed max-w-lg mx-auto">Van ontwerp tot oplevering, wij regelen alles. Neem contact op voor een vrijblijvend adviesgesprek en ontdek wat wij voor jouw gym kunnen betekenen.</p>
+    <p class="brands-fade text-white/35 text-sm leading-relaxed max-w-lg mx-auto">Van ontwerp tot oplevering, wij regelen alles. {{ $ctaZin }}</p>
     <div class="flex flex-col sm:flex-row items-center justify-center gap-3 sm:gap-4 mt-8">
-        <a href="{{ url('/vrijblijvend-adviesgesprek') }}" class="bg-primary hover:bg-primary/90 rounded-full px-6 py-3.5 text-white text-xs font-semibold transition">Vrijblijvend adviesgesprek <i class="fa-solid fa-arrow-right text-xs ml-2"></i></a>
+        <a href="{{ $ctaUrl }}" class="bg-primary hover:bg-primary/90 rounded-full px-6 py-3.5 text-white text-xs font-semibold transition">{{ $ctaTekst }} <i class="fa-solid fa-arrow-right text-xs ml-2"></i></a>
         <a href="{{ url('/projecten') }}" class="bg-white/10 border border-white/20 rounded-full px-6 py-3.5 text-white text-xs font-semibold hover:bg-white/20 transition">Bekijk onze projecten</a>
     </div>
     @include('partials.reviews-badge', ['class' => 'mt-6', 'citaat' => true])

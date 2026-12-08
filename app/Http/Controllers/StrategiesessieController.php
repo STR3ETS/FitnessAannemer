@@ -105,9 +105,19 @@ class StrategiesessieController extends Controller
             Log::error('Odoo strategiesessie lead creation failed: ' . $e->getMessage());
         }
 
+        // Relatief adres: APP_URL op productie is niet het echte domein.
         return response()->json([
             'status' => 'ok',
-            'agenda_url' => $c['agenda_url'] ?: null,
+            'bedankt' => '/bedankt/strategiesessie',
         ]);
+    }
+
+    /**
+     * Bedankpagina na het formulier: meet de conversie (adres en generate_lead, voor CC en Meta)
+     * en toont de afsprakenplanner. Een geboekte afspraak in Google Agenda zelf is niet te meten.
+     */
+    public function bedankt()
+    {
+        return view('strategiesessie-bedankt', ['c' => config('strategiesessie')]);
     }
 }

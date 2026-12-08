@@ -433,7 +433,7 @@
                         <li class="ss-stap" data-stap="2"><span aria-hidden="true">●</span> Moment kiezen</li>
                     </ol>
 
-                    <form class="strategiesessie-form px-6 sm:px-7 py-6 flex flex-col gap-3.5" data-waarde="{{ $c['conversiewaarde'] }}" novalidate>
+                    <form class="strategiesessie-form px-6 sm:px-7 py-6 flex flex-col gap-3.5" novalidate>
                         <div class="text-lg font-bold">Strategiesessie Fitness Aannemer</div>
                         @php $veld = 'border border-[#C9D6E2] rounded-lg px-3 py-[11px] text-[15px] font-normal text-[#0B1620] bg-[#F8FAFC] focus:outline-none focus:border-[#1F86C6] focus:ring-2 focus:ring-[#1F86C6]/20'; $label = 'flex flex-col gap-1.5 text-[13px] font-semibold text-[#3C4A57]'; @endphp
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -463,19 +463,7 @@
                         </button>
                         <p class="text-[#6B7C8C] text-xs leading-normal">Lees in ons <a href="{{ url('/privacybeleid') }}" class="text-[#1F86C6] underline">privacybeleid</a> hoe we met je gegevens omgaan.</p>
                     </form>
-
-                    {{-- Stap 2: Google Agenda-afsprakenplanner, of een belafspraak zolang er geen planner is --}}
-                    <div class="ss-stap2 hidden px-6 sm:px-7 py-6" tabindex="-1">
-                        <div class="ss-agenda hidden">
-                            <p class="text-[15px] text-[#3C4A57] mb-4"><strong class="text-[#0B1620]">Bedankt, je gegevens zijn binnen.</strong> Kies hieronder een moment dat jou uitkomt.</p>
-                            <div class="ss-agenda-plek -mx-2 sm:mx-0"></div>
-                        </div>
-                        <div class="ss-bellen hidden text-center py-6">
-                            <div class="w-14 h-14 rounded-full bg-[#4ADE80]/20 text-[#15803D] flex items-center justify-center mx-auto mb-4"><i class="fa-solid fa-check text-xl"></i></div>
-                            <h3 class="text-xl font-extrabold mb-2">Bedankt, je aanvraag is binnen</h3>
-                            <p class="text-[#4A5D6E] text-[15px] leading-relaxed max-w-sm mx-auto">We bellen je binnen één werkdag om samen een moment te kiezen voor je strategiesessie.</p>
-                        </div>
-                    </div>
+                    {{-- Stap 2 (moment kiezen) staat op de bedankpagina /bedankt/strategiesessie. --}}
                 </div>
             </div>
         </div>

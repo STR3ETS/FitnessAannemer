@@ -68,7 +68,9 @@
         @yield('content')
         </main>
 
-        @include('partials.pre-footer')
+        @unless(View::hasSection('zonder-slot-cta'))
+            @include('partials.pre-footer')
+        @endunless
         @include('partials.footer')
         @include('partials.cookie-consent')
     </body>

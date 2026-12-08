@@ -123,14 +123,38 @@ class StrategiesessieTest extends TestCase
         Mail::assertSent(StrategiesessieAanvraag::class, fn ($m) => $m->data['budget_label'] === '€150.000 – €250.000');
     }
 
-    public function test_het_antwoord_geeft_de_afsprakenplanner_mee_als_die_er_is(): void
+    public function test_na_de_aanvraag_gaat_de_bezoeker_naar_de_bedankpagina(): void
     {
-        config(['strategiesessie.agenda_url' => null]);
-        $this->postJson('/api/strategiesessie', $this->aanvraag)->assertJson(['agenda_url' => null]);
+        $this->postJson('/api/strategiesessie', $this->aanvraag)->assertJson(['bedankt' => '/bedankt/strategiesessie']);
+    }
 
-        config(['strategiesessie.agenda_url' => 'https://calendar.google.com/calendar/appointments/schedules/test']);
-        $this->postJson('/api/strategiesessie', $this->aanvraag)
-            ->assertJson(['agenda_url' => 'https://calendar.google.com/calendar/appointments/schedules/test']);
+    /** CC meet de leads op de bedankpagina (Colin, 8 december 2026). */
+    public function test_de_bedankpagina_meet_de_conversie_en_toont_de_planner(): void
+    {
+        $this->withoutVite();
+        config(['strategiesessie.agenda_url' => 'https://calendar.google.com/calendar/appointments/schedules/test?gv=true', 'strategiesessie.conversiewaarde' => 100]);
+
+        $this->get('/bedankt/strategiesessie')->assertOk()
+            ->assertSee("'event': 'generate_lead'", false)
+            ->assertSee("'conversion_value': 100", false)
+            ->assertSee("'dienst': 'strategiesessie'", false)
+            ->assertSee("fbq('track', 'Lead'", false)
+            ->assertSee('<iframe src="https://calendar.google.com/calendar/appointments/schedules/test?gv=true"', false)
+            ->assertSee('<meta name="robots" content="noindex, nofollow">', false)
+            ->assertDontSee('Klaar om jouw gym');
+
+        config(['strategiesessie.agenda_url' => null]);
+        $this->get('/bedankt/strategiesessie')->assertOk()
+            ->assertSee('We bellen je binnen één werkdag')
+            ->assertDontSee('calendar.google.com', false);
+    }
+
+    public function test_de_andere_bedankpaginas_werken_nog(): void
+    {
+        $this->withoutVite();
+
+        $this->get('/bedankt/turnkey')->assertOk()->assertSee("'dienst': 'turnkey'", false);
+        $this->get('/bedankt/bestaat-niet')->assertNotFound();
     }
 
     public function test_onvolledige_of_verzonnen_keuzes_worden_geweigerd(): void

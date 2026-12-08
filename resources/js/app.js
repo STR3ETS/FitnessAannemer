@@ -153,9 +153,8 @@ document.querySelectorAll('.lp-strategie a[href^="#"], #main-footer a[href^="#"]
     });
 });
 
-// Stap 1 is ons formulier (lead naar Odoo), stap 2 de Google Agenda-afsprakenplanner.
+// Stap 1 is ons formulier (lead naar Odoo), stap 2 de bedankpagina met de Google Agenda-afsprakenplanner.
 document.querySelectorAll('.strategiesessie-form').forEach((form) => {
-    const kaart = form.parentElement;
     const fout = form.querySelector('.ss-fout');
     const knop = form.querySelector('button[type="submit"]');
     const knopTekst = knop.innerHTML;
@@ -205,28 +204,8 @@ document.querySelectorAll('.strategiesessie-form').forEach((form) => {
             return toonFout(`${err.message} Probeer het opnieuw of bel ons op (085) 060 - 9981.`);
         }
 
-        const waarde = Number(form.dataset.waarde) || 0;
-        window.dataLayer = window.dataLayer || [];
-        window.dataLayer.push({ event: 'generate_lead', conversion_value: waarde, conversion_currency: 'EUR', dienst: 'strategiesessie' });
-        if (typeof window.fbq === 'function') window.fbq('track', 'Lead', { value: waarde, currency: 'EUR' });
-
-        const stap2 = kaart.querySelector('.ss-stap2');
-        if (antwoord.agenda_url) {
-            const iframe = document.createElement('iframe');
-            iframe.src = antwoord.agenda_url;
-            iframe.title = 'Kies een moment voor je strategiesessie';
-            iframe.className = 'w-full h-[900px] border-0 rounded-lg';
-            kaart.querySelector('.ss-agenda-plek').appendChild(iframe);
-            kaart.querySelector('.ss-agenda').classList.remove('hidden');
-            kaart.querySelectorAll('.ss-stap').forEach((stap) => stap.classList.toggle('is-actief', stap.dataset.stap === '2'));
-        } else {
-            kaart.querySelector('.ss-bellen').classList.remove('hidden');
-            kaart.querySelector('.ss-stappen').classList.add('hidden');
-        }
-        form.remove();
-        stap2.classList.remove('hidden');
-        stap2.focus({ preventScroll: true });
-        lenis.scrollTo(kaart, { offset: -16 });
+        // De bedankpagina meet de conversie (op adres en met generate_lead) en toont de planner.
+        window.location.href = antwoord.bedankt || '/bedankt/strategiesessie';
     });
 });
 

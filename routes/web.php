@@ -14,6 +14,8 @@ Route::get('/', function () {
 
 Route::get('/vrijblijvend-adviesgesprek', [ContactController::class, 'show'])->name('contact.show');
 Route::post('/vrijblijvend-adviesgesprek', [ContactController::class, 'submit'])->name('contact.submit');
+// Moet vóór /bedankt/{dienst} staan.
+Route::get('/bedankt/strategiesessie', [StrategiesessieController::class, 'bedankt'])->name('strategiesessie.bedankt');
 Route::get('/bedankt/{dienst}', [ContactController::class, 'bedankt'])->name('bedankt');
 
 // Landingspagina gratis strategiesessie (budget vanaf de grens in config/strategiesessie.php, specifieke ads)

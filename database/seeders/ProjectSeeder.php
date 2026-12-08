@@ -253,7 +253,7 @@ class ProjectSeeder extends Seeder
                 'card_desc' => 'Urban gym van 900 m2 met een rauwe, industriele uitstraling. Compleet ingericht met premium apparatuur van Life Fitness en Hammer Strength.',
                 'card_image' => 'assets/projecten/de-krachtfabriek-huissen/krachtfabriek-hero.jpg',
                 'hero_title' => 'De Krachtfabriek <span class="text-primary">Huissen</span>',
-                'hero_desc' => 'In Huissen realiseerden we De Krachtfabriek: een eerste sportschool waarin we de visie van eigenaar Job van A tot Z vertaalden naar werkelijkheid. Van ontwerptraject tot volledige realisatie, een urban krachthonk dat niet alleen goed traint, maar ook scherp oogt op de socials. Met 600 aanmeldingen in de pre-sale was het succes al binnen voor de deuren opengingen.',
+                'hero_desc' => 'In Huissen realiseerden we De Krachtfabriek: een eerste sportschool waarin we de visie van eigenaar Job van A tot Z vertaalden naar werkelijkheid. Van ontwerptraject tot volledige realisatie, een urban krachthonk dat niet alleen goed traint, maar ook scherp oogt op de socials. Met 600 aanmeldingen in de pre-sale was het succes al binnen voor de deuren opengingen. Inmiddels telt De Krachtfabriek ruim 600 leden.',
                 'sections' => [
                     [
                         'label' => 'De opdracht',

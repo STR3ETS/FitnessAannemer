@@ -244,15 +244,16 @@
                     <div class="text-[#1F86C6] text-[13px] font-bold tracking-[2px] mt-2.5 uppercase">Maanden van fase 1 tot oplevering</div>
                     <p class="mt-3 text-[#4A5D6E] text-[15px] leading-relaxed">Bij een harde deadline kan het sneller. Die planning maken we samen.</p>
                 </div>
-                <div class="flex-[3_1_560px] min-w-0 overflow-x-auto">
-                    <div class="min-w-[640px] grid grid-cols-[170px_repeat(28,minmax(0,1fr))] gap-y-2.5 items-center" role="img" aria-label="Indicatieve planning: fase 1 week 0 tot 4, fase 2 en 3 week 4 tot 10, werkvoorbereiding vanaf week 10, levertijd apparatuur week 10 tot 26, bouw week 18 tot 26, opening rond week 26.">
+                {{-- Past op elke breedte (Colin wilde op mobiel niet zijwaarts hoeven scrollen): smallere labelkolom en minder weeklabels. --}}
+                <div class="flex-[3_1_560px] min-w-0">
+                    <div class="grid grid-cols-[92px_repeat(28,minmax(0,1fr))] sm:grid-cols-[170px_repeat(28,minmax(0,1fr))] gap-y-2.5 items-center" role="img" aria-label="Indicatieve planning: fase 1 week 0 tot 4, fase 2 en 3 week 4 tot 10, werkvoorbereiding vanaf week 10, levertijd apparatuur week 10 tot 26, bouw week 18 tot 26, opening rond week 26.">
                         @foreach($planning as [$label, $van, $tot, $kleur])
-                        <div class="col-start-1 text-[13px] font-bold pr-3">{{ $label }}</div>
-                        <div class="h-[30px] rounded-lg {{ $kleur }}" style="grid-column: {{ $van }} / {{ $tot }}"></div>
+                        <div class="col-start-1 text-xs sm:text-[13px] leading-tight font-bold pr-2 sm:pr-3">{{ $label }}</div>
+                        <div class="h-[26px] sm:h-[30px] rounded-md sm:rounded-lg {{ $kleur }}" style="grid-column: {{ $van }} / {{ $tot }}"></div>
                         @endforeach
                         <div class="col-start-1"></div>
-                        @foreach([0, 4, 8, 12, 16, 20, 24] as $i => $week)
-                        <div class="text-[11px] text-[#6B7C8C] -ml-2.5 pt-1.5" style="grid-column: {{ 2 + $week }} / span 2">wk {{ $week }}</div>
+                        @foreach([0, 4, 8, 12, 16, 20, 24] as $week)
+                        <div class="{{ $week % 8 ? 'hidden sm:block' : '' }} text-[11px] text-[#6B7C8C] -ml-2.5 pt-1.5 whitespace-nowrap" style="grid-column: {{ 2 + $week }} / span 2">wk {{ $week }}</div>
                         @endforeach
                     </div>
                 </div>
@@ -268,7 +269,26 @@
             <h2 class="mt-3 text-[32px] sm:text-[46px] leading-[1.12] font-extrabold tracking-[-1px]">Wachttijd is geen stilstand.<br><span class="text-[#2B9BE0]">Het is ontwerptijd.</span></h2>
             <p class="mt-[18px] text-[17px] leading-[1.65] text-[#B7C5D3] max-w-[780px]">Zodra je pand rond is, betaal je huur. Ben je dan nog niet open, dan kost dat je dubbel. Daarom gebruiken we de tijd waarin je wacht op een pand of vergunning om het ontwerp en de businesscase al rond te maken. Is het pand rond, dan kunnen we direct door.</p>
             <div class="bg-[#13212D] border border-[#24364A] rounded-[20px] p-5 sm:p-8 mt-9">
-                <div class="overflow-x-auto">
+                {{-- Mobiel: eigen versie die in de schermbreedte past (Colin, 8 december 2026). Kolom 1 is maand 0. --}}
+                @php $mBalk = 'min-h-[40px] rounded-md text-white flex items-center justify-center text-center text-[10px] leading-[1.15] font-bold px-0.5 py-1'; @endphp
+                <div class="sm:hidden grid grid-cols-[repeat(17,minmax(0,1fr))] gap-y-2 items-stretch" role="img" aria-label="Vergelijking: eerst wachten en dan ontwerpen betekent maanden huur zonder omzet. Met Fitness Aannemer maken we het ontwerp tijdens het wachten, zodat je maanden eerder open bent.">
+                    <div class="col-span-full"><div class="font-bold text-[15px] text-[#B7C5D3]">Eerst wachten</div><div class="text-xs text-[#8FA3B6]">ontwerp start pas na het pand</div></div>
+                    <div class="{{ $mBalk }} bg-[#2A3C4D]" style="grid-column:1/5">Pand en vergunning</div>
+                    <div class="{{ $mBalk }} lp-huur" style="grid-column:5/10">Ontwerp en business&shy;case</div>
+                    <div class="{{ $mBalk }} lp-huur" style="grid-column:10/16">Werk&shy;voorbereiding en bouw</div>
+                    <div class="{{ $mBalk }} bg-[#5A6E80]" style="grid-column:16/17"><i class="fa-solid fa-door-open"></i></div>
+                    <div class="col-span-full mt-4"><div class="font-bold text-[15px]">Fitness Aannemer</div><div class="text-xs text-[#4FB2EE]">wachttijd slim benut</div></div>
+                    <div class="{{ $mBalk }} bg-[#2A3C4D]" style="grid-column:1/5">Pand en vergunning</div>
+                    <div class="{{ $mBalk }} lp-huur" style="grid-column:5/11">Werk&shy;voorbereiding en bouw</div>
+                    <div class="{{ $mBalk }} bg-[#2ED39A] !text-[#06121B]" style="grid-column:11/12"><i class="fa-solid fa-door-open"></i></div>
+                    <div class="{{ $mBalk }} bg-[#2B9BE0] !text-[#06121B]" style="grid-column:1/5">Ontwerp en business&shy;case</div>
+                    <div class="self-center text-center text-[#2ED39A] text-[11px] leading-tight font-bold" style="grid-column:11/17">◀ maanden eerder open ▶</div>
+                    @foreach([0, 4, 8, 12] as $maand)
+                    <div class="text-[11px] text-[#8FA3B6] pt-1 whitespace-nowrap" style="grid-column:{{ 1 + $maand }} / span 4">mnd {{ $maand }}</div>
+                    @endforeach
+                </div>
+
+                <div class="hidden sm:block overflow-x-auto">
                     @php $balk = 'h-[34px] rounded-lg text-white flex items-center justify-center text-xs font-bold whitespace-nowrap overflow-hidden px-1.5'; @endphp
                     <div class="min-w-[720px] grid grid-cols-[190px_repeat(20,minmax(0,1fr))] gap-y-2.5 items-center" role="img" aria-label="Vergelijking: eerst wachten en dan ontwerpen betekent maanden huur zonder omzet. Met Fitness Aannemer maken we het ontwerp tijdens het wachten, zodat je maanden eerder open bent.">
                         <div style="grid-row:1;grid-column:1"><div class="font-bold text-[15px] text-[#B7C5D3]">Eerst wachten</div><div class="text-xs text-[#8FA3B6]">ontwerp start pas na het pand</div></div>
@@ -291,6 +311,7 @@
                 <div class="flex flex-wrap gap-6 mt-5 text-[13px] text-[#B7C5D3]">
                     <div class="flex items-center gap-2"><span aria-hidden="true" class="w-4 h-3 rounded-[3px] lp-huur"></span>Huur zonder omzet</div>
                     <div class="flex items-center gap-2"><span aria-hidden="true" class="w-4 h-3 rounded-[3px] bg-[#2B9BE0]"></span>Voorwerk tijdens het wachten</div>
+                    <div class="sm:hidden flex items-center gap-2"><i class="fa-solid fa-door-open text-[#2ED39A] text-xs w-4 text-center" aria-hidden="true"></i>Open</div>
                 </div>
             </div>
             <p class="mt-3.5 text-[#8FA3B6] text-[13px]">Indicatief voorbeeld. De winst hangt af van je pand, vergunningstraject en planning.</p>

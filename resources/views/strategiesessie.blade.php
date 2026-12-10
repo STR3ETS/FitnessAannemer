@@ -7,6 +7,9 @@
 @section('meta_description', 'Plan een gratis strategiesessie van 30 minuten: we rekenen je begroting, break-even en terugverdientijd door voor jouw nieuwe of verbouwde gym.')
 {{-- Bedoeld voor advertenties en doorverwijzing; de vaste adviesgesprekpagina blijft de pagina voor Google. --}}
 @section('robots', 'noindex, follow')
+{{-- Bezoekers uit advertenties moeten op de pagina blijven (feedback CC, 10 december 2026). --}}
+@section('zonder-slot-cta', '1')
+@section('zonder-footer', '1')
 
 @php
     $paginaCta = [
@@ -113,7 +116,7 @@
     {{-- Hero --}}
     <section class="max-w-[1200px] mx-auto px-4 sm:px-6 pt-8 sm:pt-10 pb-16 sm:pb-20">
         <div class="flex flex-wrap items-center justify-between gap-4">
-            <a href="{{ url('/') }}"><img src="{{ asset('assets/strategiesessie/fa-wordmark.webp') }}" alt="Fitness Aannemer" width="522" height="83" class="block h-6 sm:h-10 w-auto"></a>
+            <img src="{{ asset('assets/strategiesessie/fa-wordmark.webp') }}" alt="Fitness Aannemer" width="522" height="83" class="block h-6 sm:h-10 w-auto">
             <a href="#aanvragen" class="{{ $knop }} !rounded-[10px] px-3 sm:px-[22px] py-2.5 sm:py-3 text-[13px] sm:text-[15px]">Plan je strategiesessie</a>
         </div>
 
@@ -142,10 +145,10 @@
         </div>
 
         <div class="flex flex-wrap justify-center gap-3.5 mt-7">
-            <a href="{{ $reviews['url'] }}" target="_blank" rel="noopener" class="bg-[#13212D] border border-[#3A5168] hover:border-[#4FB2EE] rounded-[14px] px-6 py-3.5 text-center text-white no-underline transition-colors">
+            <button type="button" data-reviews-open aria-haspopup="dialog" class="bg-[#13212D] border border-[#3A5168] hover:border-[#4FB2EE] rounded-[14px] px-6 py-3.5 text-center text-white cursor-pointer transition-colors">
                 <div class="text-lg font-bold"><span class="text-[#F5B301] tracking-[2px]" aria-hidden="true">★★★★★</span>  5,0 Google-score</div>
-                <div class="text-[#B7C5D3] text-sm mt-1">uit 35 reviews van klanten</div>
-            </a>
+                <div class="text-[#B7C5D3] text-sm mt-1">uit 35 reviews van klanten · <span class="underline underline-offset-2">lees ze hier</span></div>
+            </button>
             <div class="bg-[#13212D] border border-[#3A5168] rounded-[14px] px-6 py-3.5 text-center">
                 <div class="text-lg font-bold">42 gerealiseerde trajecten</div>
                 <div class="text-[#B7C5D3] text-sm mt-1">van boutique studio tot grote club</div>
@@ -166,6 +169,9 @@
                     <figcaption class="mt-[18px] font-bold text-[15px]">{{ $r['naam'] }}<div class="text-[#A9BCCD] text-[13px] font-normal mt-0.5">{{ $r['rol'] }}</div></figcaption>
                 </figure>
                 @endforeach
+            </div>
+            <div class="mt-8 text-center">
+                <button type="button" data-reviews-open aria-haspopup="dialog" class="inline-flex items-center gap-2 border border-[#8FD0F7]/50 hover:border-[#8FD0F7] text-white font-bold text-[15px] rounded-full px-6 py-3 cursor-pointer transition-colors">Lees meer reviews <i class="fa-solid fa-arrow-right text-xs" aria-hidden="true"></i></button>
             </div>
         </div>
     </section>
@@ -358,7 +364,7 @@
                 @endforeach
             </div>
             <div class="flex justify-center mt-9">
-                <a href="https://www.instagram.com/fitnessaannemer.nl/" target="_blank" rel="noopener" class="flex flex-wrap items-center justify-center gap-[18px] bg-[#13212D] border border-[#3A5168] hover:border-[#4FB2EE] rounded-2xl py-3.5 pl-5 pr-7 text-white no-underline transition-colors">
+                <div class="flex flex-wrap items-center justify-center gap-[18px] bg-[#13212D] border border-[#3A5168] rounded-2xl py-3.5 pl-5 pr-7 text-white">
                     <i class="fa-brands fa-instagram text-2xl" aria-hidden="true"></i>
                     <span class="w-[52px] h-[52px] rounded-full bg-white border-2 border-[#2B9BE0] flex items-center justify-center shrink-0"><img src="{{ asset('assets/strategiesessie/fa-logo.webp') }}" alt="" class="w-[26px] h-auto"></span>
                     <span class="font-bold text-[15px]">@fitnessaannemer.nl</span>
@@ -366,7 +372,7 @@
                     <span><span class="block text-2xl font-extrabold leading-[1.1]">10,9K</span><span class="block text-[#B7C5D3] text-sm mt-0.5">volgers</span></span>
                     <span aria-hidden="true" class="hidden sm:block w-px h-10 bg-[#3A5168]"></span>
                     <span><span class="block text-2xl font-extrabold leading-[1.1]">18,4 mln</span><span class="block text-[#B7C5D3] text-sm mt-0.5">views</span></span>
-                </a>
+                </div>
             </div>
         </div>
     </section>
@@ -461,7 +467,7 @@
                         <button type="submit" class="{{ $knop }} !rounded-[10px] mt-1.5 py-[15px] text-base w-full cursor-pointer disabled:opacity-70">
                             {{ $c['agenda_url'] ? 'Ga verder en kies een moment' : 'Vraag je strategiesessie aan' }}
                         </button>
-                        <p class="text-[#6B7C8C] text-xs leading-normal">Lees in ons <a href="{{ url('/privacybeleid') }}" class="text-[#1F86C6] underline">privacybeleid</a> hoe we met je gegevens omgaan.</p>
+                        <p class="text-[#6B7C8C] text-xs leading-normal">Lees in ons <a href="{{ url('/privacybeleid') }}" target="_blank" rel="noopener" class="text-[#1F86C6] underline">privacybeleid</a> hoe we met je gegevens omgaan.</p>
                     </form>
                     {{-- Stap 2 (moment kiezen) staat op de bedankpagina /bedankt/strategiesessie. --}}
                 </div>
@@ -491,5 +497,48 @@
             </div>
         </div>
     </section>
+
+    {{-- Alleen de verplichte links, in een nieuw tabblad zodat de pagina open blijft --}}
+    <div class="bg-[#0B1620] border-t border-[#24364A] px-4 sm:px-6 py-6">
+        <div class="max-w-[1200px] mx-auto flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-[#8FA3B6]">
+            <span>© {{ date('Y') }} Fitness Aannemer · Soerense Zand Zuid 13, Eerbeek</span>
+            <span class="flex gap-5">
+                <a href="{{ url('/privacybeleid') }}" target="_blank" rel="noopener" class="text-[#8FA3B6] hover:text-white">Privacybeleid</a>
+                <a href="{{ url('/cookies') }}" target="_blank" rel="noopener" class="text-[#8FA3B6] hover:text-white">Cookies</a>
+            </span>
+        </div>
+    </div>
+
+    {{-- Reviews in een pop-up, zodat bezoekers niet naar Google weggaan (feedback CC). Alleen
+         letterlijke citaten uit aangeleverde reviews: de drie uitgeschreven reviews en config/reviews.php. --}}
+    @php
+        $alGetoond = collect($reviewsUitgeschreven)->map(fn ($r) => strtok($r['naam'], ','))->all();
+        $meerCitaten = collect($reviews['citaten'])->reject(fn ($q) => in_array($q['naam'], $alGetoond, true));
+    @endphp
+    <dialog id="reviews-popup" aria-labelledby="reviews-popup-titel" class="lp-reviews m-auto w-[calc(100%-2rem)] max-w-[760px] max-h-[85vh] rounded-[20px] bg-[#0B1620] text-white border border-[#2B5374] p-0 backdrop:bg-[#06121B]/80">
+        <div class="flex items-start justify-between gap-4 px-6 sm:px-8 pt-6 sm:pt-7 pb-4 border-b border-[#24364A]">
+            <div>
+                <div class="text-[#F5B301] tracking-[2px]" aria-hidden="true">★★★★★</div>
+                <h2 id="reviews-popup-titel" class="mt-1 text-2xl sm:text-[28px] font-extrabold tracking-[-0.5px]">5,0 uit 35 Google-reviews</h2>
+            </div>
+            <button type="button" data-reviews-close class="shrink-0 w-10 h-10 rounded-full bg-[#13212D] border border-[#3A5168] hover:border-[#4FB2EE] text-white flex items-center justify-center cursor-pointer" aria-label="Sluit de reviews"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+        <div class="overflow-y-auto max-h-[calc(85vh-110px)] px-6 sm:px-8 py-6 space-y-4" data-lenis-prevent>
+            @foreach($reviewsUitgeschreven as $r)
+            <figure class="m-0 bg-[#13212D] border border-[#24364A] rounded-2xl p-5">
+                <div class="text-[#F5B301] text-sm tracking-[2px]" aria-label="5 sterren">★★★★★</div>
+                <blockquote class="mt-2.5 text-[#DCE5EE] text-[15px] leading-[1.65]">"{{ $r['tekst'] }}"</blockquote>
+                <figcaption class="mt-3 font-bold text-sm">{{ $r['naam'] }}<span class="text-[#A9BCCD] font-normal"> · {{ $r['rol'] }}</span></figcaption>
+            </figure>
+            @endforeach
+            @foreach($meerCitaten as $q)
+            <figure class="m-0 bg-[#13212D] border border-[#24364A] rounded-2xl p-5">
+                <div class="text-[#F5B301] text-sm tracking-[2px]" aria-label="5 sterren">★★★★★</div>
+                <blockquote class="mt-2.5 text-[#DCE5EE] text-[15px] leading-[1.65]">"{{ $q['citaat'] }}"</blockquote>
+                <figcaption class="mt-3 font-bold text-sm">{{ $q['naam'] }}@if($q['rol'])<span class="text-[#A9BCCD] font-normal"> · {{ $q['rol'] }}</span>@endif</figcaption>
+            </figure>
+            @endforeach
+        </div>
+    </dialog>
 </div>
 @endsection

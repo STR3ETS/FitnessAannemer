@@ -59,12 +59,46 @@ class StrategiesessieTest extends TestCase
             ->assertSee('data-youtube-id="Ws7YIJjgXpA"', false)
             ->assertSee('<meta name="robots" content="noindex, follow">', false)
             ->assertDontSee('id="main-header"', false)
-            ->assertSee('Gratis strategiesessie')
             ->getContent();
 
-        // Ook de knop in de slot-CTA onderaan gaat naar het formulier, niet naar het adviesgesprek.
-        $this->assertGreaterThanOrEqual(5, substr_count($html, 'href="#aanvragen"'));
-        $this->assertStringNotContainsString('>Vrijblijvend adviesgesprek <i', $html);
+        $this->assertGreaterThanOrEqual(4, substr_count($html, 'href="#aanvragen"'));
+    }
+
+    /** Bezoekers uit advertenties moeten op de pagina blijven (feedback CC, 10 december 2026). */
+    public function test_niets_op_de_pagina_leidt_de_bezoeker_weg(): void
+    {
+        $this->withoutVite();
+
+        $html = $this->get('/strategiesessie')->assertOk()
+            ->assertDontSee('Klaar om jouw gym')
+            ->assertDontSee('<footer', false)
+            ->assertDontSee('google.com/search', false)
+            ->assertDontSee('instagram.com', false)
+            ->assertSee('data-reviews-open', false)
+            ->assertSee('id="reviews-popup"', false)
+            ->getContent();
+
+        // Alleen ankers op de pagina, en de verplichte links in een nieuw tabblad.
+        preg_match_all('~<a\s[^>]*href="([^"#][^"]*)"[^>]*>~', $html, $links, PREG_SET_ORDER);
+        foreach ($links as [$tag, $href]) {
+            $this->assertStringContainsString('target="_blank"', $tag, "link naar $href haalt de bezoeker van de pagina");
+        }
+    }
+
+    public function test_de_reviewspopup_toont_alleen_aangeleverde_citaten_zonder_dubbelingen(): void
+    {
+        $this->withoutVite();
+        $html = $this->get('/strategiesessie')->getContent();
+        $popup = substr($html, strpos($html, 'id="reviews-popup"'));
+
+        foreach (config('reviews.citaten') as $q) {
+            if (in_array($q['naam'], ['Jorald van Werven', 'Lars Tegelaars'], true)) {
+                continue; // staan er al met hun hele review
+            }
+            $this->assertStringContainsString(e($q['citaat']), $popup);
+        }
+        $this->assertSame(1, substr_count($popup, 'Jorald van Werven'));
+        $this->assertSame(1, substr_count($popup, 'Lars Tegelaars'));
     }
 
     public function test_de_vrije_plekken_lopen_elke_maand_vanzelf_af(): void

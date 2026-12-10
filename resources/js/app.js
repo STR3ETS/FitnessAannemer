@@ -153,6 +153,24 @@ document.querySelectorAll('.lp-strategie a[href^="#"], #main-footer a[href^="#"]
     });
 });
 
+// Reviews in een pop-up in plaats van een link naar Google: bezoekers blijven op de pagina.
+const reviewsPopup = document.getElementById('reviews-popup');
+if (reviewsPopup) {
+    document.querySelectorAll('[data-reviews-open]').forEach((knop) => {
+        knop.addEventListener('click', () => {
+            reviewsPopup.showModal();
+            lenis.stop();
+        });
+    });
+    reviewsPopup.querySelector('[data-reviews-close]').addEventListener('click', () => reviewsPopup.close());
+    // Klik naast de pop-up (op de achtergrond) sluit hem ook.
+    reviewsPopup.addEventListener('click', (e) => {
+        const r = reviewsPopup.getBoundingClientRect();
+        if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) reviewsPopup.close();
+    });
+    reviewsPopup.addEventListener('close', () => lenis.start());
+}
+
 // Stap 1 is ons formulier (lead naar Odoo), stap 2 de bedankpagina met de Google Agenda-afsprakenplanner.
 document.querySelectorAll('.strategiesessie-form').forEach((form) => {
     const fout = form.querySelector('.ss-fout');

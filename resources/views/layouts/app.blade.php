@@ -71,7 +71,9 @@
         @unless(View::hasSection('zonder-slot-cta'))
             @include('partials.pre-footer')
         @endunless
-        @include('partials.footer')
+        @unless(View::hasSection('zonder-footer'))
+            @include('partials.footer')
+        @endunless
         @include('partials.cookie-consent')
     </body>
 </html>
